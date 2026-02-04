@@ -1,59 +1,166 @@
-# OrderLead
+# LeadLedger Suite
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.1.1.
+A full-stack lead management system built with Angular 21, NestJS, and SQLite.
 
-## Development server
+## 🏗️ Architecture
 
-To start a local development server, run:
-
-```bash
-ng serve
+```
+leadledger-suite/
+├── apps/
+│   ├── web/          # Public lead form website (Angular 21)
+│   ├── admin/        # Admin dashboard (Angular 21)
+│   └── api/          # Backend API (NestJS + SQLite)
+├── libs/
+│   ├── contracts/    # Shared DTOs, interfaces, enums
+│   ├── ui/           # Shared styles & components
+│   └── utils/        # Common utilities
+└── database/         # SQLite database file
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## 🚀 Quick Start
 
-## Code scaffolding
+### Prerequisites
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Node.js 20+
+- npm 10+
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+### Installation
 
 ```bash
-ng generate --help
+# Install root dependencies
+npm install
+
+# Install API dependencies
+cd apps/api && npm install && cd ../..
 ```
 
-## Building
-
-To build the project run:
+### Seed the Database
 
 ```bash
-ng build
+npm run seed
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+This creates sample users and leads:
 
-## Running unit tests
+- **Admin:** admin@leadledger.com / admin123
+- **Agent:** agent@leadledger.com / agent123
+- **Viewer:** viewer@leadledger.com / viewer123
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+### Development
 
 ```bash
-ng test
+# Terminal 1: Start API (http://localhost:3000)
+npm run dev:api
+
+# Terminal 2: Start Public Website (http://localhost:4200)
+npm run dev:web
+
+# Terminal 3: Start Admin Dashboard (http://localhost:4300)
+npm run dev:admin
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Or run all together:
 
 ```bash
-ng e2e
+npm run dev
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+## 📋 Features
 
-## Additional Resources
+### Public Website
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Lead submission form with validation
+- Honeypot spam protection
+- Success/error pages
+- Responsive design
+
+### Admin Dashboard
+
+- JWT authentication with refresh tokens
+- Dashboard with lead statistics
+- Leads table with search, filters, sorting, pagination
+- Lead detail with status workflow (New → Contacted → Qualified/Disqualified)
+- Tags and user assignment
+- CSV export
+- Audit log for all lead changes
+- User management (Admin only)
+- RBAC: Admin, Agent, Viewer roles
+
+### API
+
+- RESTful endpoints with validation
+- SQLite database (easily swappable to PostgreSQL/MySQL)
+- Repository pattern for data access
+- Rate limiting on public endpoints
+- JWT authentication with access + refresh tokens
+
+## 🔧 Tech Stack
+
+| Layer    | Technology                     |
+| -------- | ------------------------------ |
+| Frontend | Angular 21, Tailwind CSS, SCSS |
+| Backend  | NestJS, TypeORM, SQLite        |
+| Auth     | JWT (access + refresh tokens)  |
+| State    | Angular Signals                |
+
+## 📁 Key Files
+
+### API
+
+- `apps/api/src/entities/` - TypeORM entities
+- `apps/api/src/modules/auth/` - JWT authentication
+- `apps/api/src/modules/leads/` - Leads CRUD with repository pattern
+- `apps/api/src/modules/audit/` - Change audit logging
+
+### Frontend Apps
+
+- `apps/web/src/app/pages/lead-form/` - Public lead submission
+- `apps/admin/src/app/core/services/auth.service.ts` - Auth state with Signals
+- `apps/admin/src/app/pages/leads/` - Leads management UI
+
+### Shared
+
+- `libs/contracts/src/` - Shared DTOs and enums
+- `libs/ui/src/styles/` - Design tokens and components
+
+## 🔒 RBAC Permissions
+
+| Role   | Leads Read | Leads Write | Leads Delete | Export | Users | Audit |
+| ------ | ---------- | ----------- | ------------ | ------ | ----- | ----- |
+| Admin  | ✅         | ✅          | ✅           | ✅     | ✅    | ✅    |
+| Agent  | ✅         | ✅          | ❌           | ✅     | ❌    | ✅    |
+| Viewer | ✅         | ❌          | ❌           | ❌     | ❌    | ❌    |
+
+## 🔄 Swapping Database
+
+The repository pattern allows easy database migration:
+
+1. Update `apps/api/src/app.module.ts` TypeORM config
+2. No changes needed in controllers/services
+3. Run TypeORM migrations
+
+Example PostgreSQL config:
+
+```typescript
+TypeOrmModule.forRoot({
+  type: 'postgres',
+  host: 'localhost',
+  port: 5432,
+  database: 'leadledger',
+  username: 'user',
+  password: 'password',
+  entities: [...],
+  synchronize: false, // Use migrations in production
+})
+```
+
+## 📜 Scripts
+
+| Script              | Description                    |
+| ------------------- | ------------------------------ |
+| `npm run dev:web`   | Start website on :4200         |
+| `npm run dev:admin` | Start dashboard on :4300       |
+| `npm run dev:api`   | Start API on :3000             |
+| `npm run dev`       | Start all apps                 |
+| `npm run build`     | Build all apps                 |
+| `npm run seed`      | Seed database with sample data |

@@ -1,38 +1,35 @@
 {
-  "name": "order-lead",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "serve:ssr:OrderLead": "node dist/OrderLead/server/server.mjs"
-  },
-  "prettier": {
-    "printWidth": 100,
-    "singleQuote": true,
-    "overrides": [
-      {
-        "files": "*.html",
-        "options": {
-          "parser": "angular"
-        }
-      }
-    ]
-  },
+  "name": "leadledger-suite",
+  "version": "1.0.0",
   "private": true,
   "packageManager": "npm@10.9.2",
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "dev:web": "ng serve web --port 4200",
+    "dev:admin": "ng serve admin --port 4300",
+    "dev:api": "cd apps/api && npm run start:dev",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:admin\"",
+    "build:web": "ng build web --configuration production",
+    "build:admin": "ng build admin --configuration production",
+    "build:api": "cd apps/api && npm run build",
+    "build": "npm run build:api && npm run build:web && npm run build:admin",
+    "test:web": "ng test web",
+    "test:admin": "ng test admin",
+    "test:api": "cd apps/api && npm test",
+    "lint": "ng lint",
+    "seed": "cd apps/api && npm run seed"
+  },
   "dependencies": {
+    "@angular/animations": "^21.1.0",
     "@angular/common": "^21.1.0",
     "@angular/compiler": "^21.1.0",
     "@angular/core": "^21.1.0",
     "@angular/forms": "^21.1.0",
     "@angular/platform-browser": "^21.1.0",
-    "@angular/platform-server": "^21.1.0",
     "@angular/router": "^21.1.0",
-    "@angular/ssr": "^21.1.1",
-    "express": "^5.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -41,9 +38,8 @@
     "@angular/cli": "^21.1.1",
     "@angular/compiler-cli": "^21.1.0",
     "@tailwindcss/postcss": "^4.1.12",
-    "@types/express": "^5.0.1",
     "@types/node": "^20.17.19",
-    "jsdom": "^27.1.0",
+    "concurrently": "^8.2.2",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.2",
