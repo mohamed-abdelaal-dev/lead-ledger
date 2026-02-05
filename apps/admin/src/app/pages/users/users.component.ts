@@ -1,22 +1,13 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { UserFacade, User, CreateUserDto } from '@leadledger/data-access';
 import { TableModule } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { Dialog } from 'primeng/dialog';
 import { InputText } from 'primeng/inputtext';
 import { Select } from 'primeng/select';
 import { Tag } from 'primeng/tag';
-
-interface User {
-  id: string;
-  email: string;
-  fullName: string;
-  role: string;
-  createdAt: string;
-}
 
 @Component({
   selector: 'app-users',
@@ -35,7 +26,7 @@ interface User {
   styleUrl: './users.component.scss',
 })
 export class UsersComponent implements OnInit {
-  private http = inject(HttpClient);
+  private userFacade = inject(UserFacade);
   private fb = inject(FormBuilder);
 
   users = signal<User[]>([]);
@@ -62,7 +53,7 @@ export class UsersComponent implements OnInit {
 
   loadUsers(): void {
     this.isLoading.set(true);
-    this.http.get<User[]>(`${environment.apiUrl}/users`).subscribe({
+    this.userFacade.getAll().subscribe({
       next: (users) => {
         this.users.set(users);
         this.isLoading.set(false);
@@ -79,7 +70,9 @@ export class UsersComponent implements OnInit {
     if (this.form.invalid) return;
 
     this.isSaving.set(true);
-    this.http.post(`${environment.apiUrl}/users`, this.form.value).subscribe({
+    const dto: CreateUserDto = this.form.value;
+
+    this.userFacade.create(dto).subscribe({
       next: () => {
         this.showCreateModal.set(false);
         this.form.reset({ role: 'Agent' });
@@ -93,7 +86,7 @@ export class UsersComponent implements OnInit {
   deleteUser(user: User): void {
     if (!confirm(`Delete user "${user.fullName}"?`)) return;
 
-    this.http.delete(`${environment.apiUrl}/users/${user.id}`).subscribe({
+    this.userFacade.delete(user.id).subscribe({
       next: () => this.loadUsers(),
     });
   }

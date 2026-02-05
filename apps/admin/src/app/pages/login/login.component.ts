@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthFacade } from '@leadledger/data-access';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
 import { Password } from 'primeng/password';
@@ -28,7 +28,7 @@ import { FloatLabel } from 'primeng/floatlabel';
 })
 export class LoginComponent {
   private fb = inject(FormBuilder);
-  private authService = inject(AuthService);
+  private authFacade = inject(AuthFacade);
   private router = inject(Router);
 
   isLoading = signal(false);
@@ -39,20 +39,23 @@ export class LoginComponent {
     password: ['admin123', [Validators.required, Validators.minLength(6)]],
   });
 
-  async onSubmit(): Promise<void> {
+  onSubmit(): void {
     if (this.form.invalid) return;
 
     this.isLoading.set(true);
     this.error.set(null);
 
-    try {
-      await this.authService.login(this.form.value.email, this.form.value.password);
-      this.router.navigate(['/dashboard']);
-    } catch (err: unknown) {
-      const errorObj = err as { message?: string };
-      this.error.set(errorObj.message || 'Login failed. Please check your credentials.');
-    } finally {
-      this.isLoading.set(false);
-    }
+    this.authFacade.login(this.form.value.email, this.form.value.password).subscribe({
+      next: () => {
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err) => {
+        this.error.set(err.message || 'Login failed. Please check your credentials.');
+        this.isLoading.set(false);
+      },
+      complete: () => {
+        this.isLoading.set(false);
+      }
+    });
   }
 }

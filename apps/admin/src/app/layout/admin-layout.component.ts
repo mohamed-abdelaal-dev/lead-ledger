@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../core/services/auth.service';
+import { AuthFacade } from '@leadledger/data-access';
 
 @Component({
   selector: 'app-admin-layout',
@@ -10,9 +10,9 @@ import { AuthService } from '../core/services/auth.service';
   styleUrl: './admin-layout.component.scss',
 })
 export class AdminLayoutComponent {
-  constructor(public authService: AuthService) { }
+  authFacade = inject(AuthFacade);
 
   onLogout(): void {
-    this.authService.logout();
+    this.authFacade.logout();
   }
 }

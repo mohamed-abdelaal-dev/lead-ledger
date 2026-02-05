@@ -12,13 +12,13 @@
         <span class="text-lg">👥</span>
         Leads
       </a>
-      @if (authService.hasRole(["Admin", "Agent"])) {
+      @if (authFacade.hasRole(["Admin", "Agent"])) {
         <a routerLink="/audit" routerLinkActive="active" class="nav-item">
           <span class="text-lg">📝</span>
           Audit Log
         </a>
       }
-      @if (authService.hasRole(["Admin"])) {
+      @if (authFacade.hasRole(["Admin"])) {
         <a routerLink="/users" routerLinkActive="active" class="nav-item">
           <span class="text-lg">⚙️</span>
           Users
@@ -28,10 +28,10 @@
     <div class="p-6 border-t border-white/10">
       <div class="mb-3">
         <span class="block font-medium text-white">{{
-          authService.user()?.fullName
+          authFacade.user()?.fullName
         }}</span>
         <span class="block text-xs text-white/70">{{
-          authService.user()?.role
+          authFacade.user()?.role
         }}</span>
       </div>
       <button class="btn btn--ghost w-full text-white/70" (click)="onLogout()">
@@ -45,7 +45,7 @@
     >
       <h2 class="m-0 text-lg text-slate-900">Admin Dashboard</h2>
       <div class="text-sm text-slate-600">
-        {{ authService.user()?.email }}
+        {{ authFacade.user()?.email }}
       </div>
     </header>
     <div class="flex-1 p-6 overflow-y-auto">

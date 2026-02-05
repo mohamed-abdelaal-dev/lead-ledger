@@ -8,19 +8,15 @@
     "libs/*"
   ],
   "scripts": {
-    "dev:web": "ng serve web --port 4200",
-    "dev:admin": "ng serve admin --port 4300",
-    "dev:api": "cd apps/api && npm run start:dev",
-    "dev": "concurrently \"npm run dev:api\" \"npm run dev:web\" \"npm run dev:admin\"",
+    "dev:web": "ng serve web --port 4200 --open",
+    "dev:admin": "ng serve admin --port 4300 --open",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:admin\"",
     "build:web": "ng build web --configuration production",
     "build:admin": "ng build admin --configuration production",
-    "build:api": "cd apps/api && npm run build",
-    "build": "npm run build:api && npm run build:web && npm run build:admin",
+    "build": "npm run build:web && npm run build:admin",
     "test:web": "ng test web",
     "test:admin": "ng test admin",
-    "test:api": "cd apps/api && npm test",
-    "lint": "ng lint",
-    "seed": "cd apps/api && npm run seed"
+    "lint": "ng lint"
   },
   "dependencies": {
     "@angular/animations": "^21.1.0",

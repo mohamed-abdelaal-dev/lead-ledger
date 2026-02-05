@@ -2,8 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { LeadFacade } from '@leadledger/data-access';
 import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import { Checkbox } from 'primeng/checkbox';
@@ -31,7 +30,7 @@ import { Card } from 'primeng/card';
 })
 export class LeadFormComponent {
   private fb = inject(FormBuilder);
-  private http = inject(HttpClient);
+  private leadFacade = inject(LeadFacade);
   private router = inject(Router);
 
   isSubmitting = signal(false);
@@ -70,7 +69,7 @@ export class LeadFormComponent {
       honeypot: formValue.website,
     };
 
-    this.http.post(`${environment.apiUrl}/leads/public/submit`, payload).subscribe({
+    this.leadFacade.create(payload).subscribe({
       next: () => {
         this.router.navigate(['/success']);
       },

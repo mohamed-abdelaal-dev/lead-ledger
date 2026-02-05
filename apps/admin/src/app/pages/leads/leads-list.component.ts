@@ -2,9 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthFacade, LeadFacade, Lead } from '@leadledger/data-access';
 import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { Button } from 'primeng/button';
 import { InputText } from 'primeng/inputtext';
@@ -13,26 +11,6 @@ import { InputIcon } from 'primeng/inputicon';
 import { Tag } from 'primeng/tag';
 import { Select } from 'primeng/select';
 import { Tooltip } from 'primeng/tooltip';
-
-interface Lead {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  status: string;
-  tags: string[];
-  assignedToName: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface PaginatedResponse {
-  data: Lead[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
 
 @Component({
   selector: 'app-leads-list',
@@ -54,20 +32,18 @@ interface PaginatedResponse {
   styleUrl: './leads-list.component.scss',
 })
 export class LeadsListComponent implements OnInit {
-  private http = inject(HttpClient);
-  authService = inject(AuthService);
+  private leadFacade = inject(LeadFacade);
+  authService = inject(AuthFacade);
 
   leads = signal<Lead[]>([]);
   total = signal(0);
   isLoading = signal(false);
 
-  // State for Lazy Load
   first = 0;
   rows = 10;
   sortField = 'createdAt';
-  sortOrder = -1; // -1 for desc
+  sortOrder = -1;
 
-  // Filters
   searchTerm = '';
   statusFilter = '';
 
@@ -82,7 +58,6 @@ export class LeadsListComponent implements OnInit {
   private searchTimeout: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
-    // Initial load handled by table's onLazyLoad or default
     this.loadLeads();
   }
 
@@ -101,7 +76,7 @@ export class LeadsListComponent implements OnInit {
   onSearch(): void {
     if (this.searchTimeout) clearTimeout(this.searchTimeout);
     this.searchTimeout = setTimeout(() => {
-      this.first = 0; // Reset to first page
+      this.first = 0;
       this.loadLeads();
     }, 500);
   }
@@ -116,17 +91,14 @@ export class LeadsListComponent implements OnInit {
 
     const page = (this.first / this.rows) + 1;
 
-    const params = new URLSearchParams({
-      page: page.toString(),
-      limit: this.rows.toString(),
+    this.leadFacade.getAll({
+      page,
+      limit: this.rows,
       sortBy: this.sortField,
       sortOrder: this.sortOrder === 1 ? 'asc' : 'desc',
-    });
-
-    if (this.searchTerm) params.set('search', this.searchTerm);
-    if (this.statusFilter) params.set('status', this.statusFilter);
-
-    this.http.get<PaginatedResponse>(`${environment.apiUrl}/leads?${params}`).subscribe({
+      search: this.searchTerm || undefined,
+      status: this.statusFilter || undefined,
+    }).subscribe({
       next: (res) => {
         this.leads.set(res.data);
         this.total.set(res.total);
@@ -139,11 +111,7 @@ export class LeadsListComponent implements OnInit {
   }
 
   exportCsv(): void {
-    const params = new URLSearchParams();
-    if (this.searchTerm) params.set('search', this.searchTerm);
-    if (this.statusFilter) params.set('status', this.statusFilter);
-
-    window.open(`${environment.apiUrl}/leads/export?${params}`, '_blank');
+    console.warn('CSV export not available in local storage mode');
   }
 
   getSeverity(status: string): 'success' | 'info' | 'warn' | 'danger' | 'secondary' | undefined {

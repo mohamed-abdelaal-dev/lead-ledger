@@ -2,39 +2,15 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
-import { AuthService } from '../../core/services/auth.service';
+import { AuthFacade, LeadFacade, UserFacade, Lead, UpdateLeadDto, User } from '@leadledger/data-access';
 import { Button } from 'primeng/button';
 import { SelectButton } from 'primeng/selectbutton';
 import { Select } from 'primeng/select';
 import { AutoComplete } from 'primeng/autocomplete';
-import { InputText } from 'primeng/inputtext';
 import { Textarea } from 'primeng/textarea';
 import { Card } from 'primeng/card';
 import { Panel } from 'primeng/panel';
 import { Tag } from 'primeng/tag';
-
-interface Lead {
-  id: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  notes: string | null;
-  consent: boolean;
-  status: string;
-  tags: string[];
-  assignedTo: string | null;
-  assignedToName: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface User {
-  id: string;
-  fullName: string;
-  email: string;
-}
 
 @Component({
   selector: 'app-lead-detail',
@@ -46,10 +22,7 @@ interface User {
     Button,
     SelectButton,
     Select,
-    Select,
     AutoComplete,
-    InputText,
-    InputText,
     Textarea,
     Card,
     Panel,
@@ -59,11 +32,12 @@ interface User {
   styleUrl: './lead-detail.component.scss',
 })
 export class LeadDetailComponent implements OnInit {
-  private http = inject(HttpClient);
+  private leadFacade = inject(LeadFacade);
+  private userFacade = inject(UserFacade);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private fb = inject(FormBuilder);
-  authService = inject(AuthService);
+  authService = inject(AuthFacade);
 
   lead = signal<Lead | null>(null);
   assignees = signal<User[]>([]);
@@ -80,7 +54,7 @@ export class LeadDetailComponent implements OnInit {
   form: FormGroup = this.fb.group({
     status: [''],
     assignedTo: [null],
-    tags: [[]], // Changed to match p-chips array requirement
+    tags: [[]],
     notes: [''],
   });
 
@@ -93,8 +67,12 @@ export class LeadDetailComponent implements OnInit {
   }
 
   private loadLead(id: string): void {
-    this.http.get<Lead>(`${environment.apiUrl}/leads/${id}`).subscribe({
+    this.leadFacade.getById(id).subscribe({
       next: (lead) => {
+        if (!lead) {
+          this.router.navigate(['/leads']);
+          return;
+        }
         this.lead.set(lead);
         this.form.patchValue({
           status: lead.status,
@@ -111,7 +89,7 @@ export class LeadDetailComponent implements OnInit {
   }
 
   private loadAssignees(): void {
-    this.http.get<User[]>(`${environment.apiUrl}/users/assignees`).subscribe({
+    this.userFacade.getAll().subscribe({
       next: (users) => this.assignees.set(users),
     });
   }
@@ -123,14 +101,14 @@ export class LeadDetailComponent implements OnInit {
     this.isSaving.set(true);
     const value = this.form.value;
 
-    const payload = {
+    const payload: UpdateLeadDto = {
       status: value.status,
       assignedTo: value.assignedTo || null,
-      tags: value.tags, // p-chips returns string[] directly
+      tags: value.tags,
       notes: value.notes,
     };
 
-    this.http.put<Lead>(`${environment.apiUrl}/leads/${lead.id}`, payload).subscribe({
+    this.leadFacade.update(lead.id, payload).subscribe({
       next: (updated) => {
         this.lead.set(updated);
         this.isSaving.set(false);
@@ -145,7 +123,7 @@ export class LeadDetailComponent implements OnInit {
     const lead = this.lead();
     if (!lead || !confirm('Are you sure you want to delete this lead?')) return;
 
-    this.http.delete(`${environment.apiUrl}/leads/${lead.id}`).subscribe({
+    this.leadFacade.delete(lead.id).subscribe({
       next: () => {
         this.router.navigate(['/leads']);
       },
@@ -154,11 +132,6 @@ export class LeadDetailComponent implements OnInit {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   searchTags(event: any): void {
-    // For free-text entry in AutoComplete, we don't strictly need to filter a list
-    // if we just want to allow adding what the user typed.
-    // However, AutoComplete typically expects suggestions to be popped up.
-    // If we want simple "enter to add", it might handle it without suggestions if filtered logic is empty.
-    // Or we can just return the query itself as a suggestion to make it clickable.
-    // this.filteredTags = [event.query]; // If we had a filteredTags variable
+    // AutoComplete free-text entry
   }
 }

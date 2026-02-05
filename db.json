@@ -1,0 +1,159 @@
+{
+    "leads": [
+        {
+            "id": "1",
+            "fullName": "John Smith",
+            "email": "john.smith@example.com",
+            "phone": "+1-555-123-4567",
+            "notes": "Interested in premium package",
+            "consent": true,
+            "status": "New",
+            "tags": [
+                "premium",
+                "website"
+            ],
+            "assignedTo": "1",
+            "assignedToName": "Admin User",
+            "createdAt": "2026-01-15T10:30:00Z",
+            "updatedAt": "2026-01-15T10:30:00Z"
+        },
+        {
+            "id": "2",
+            "fullName": "Sarah Johnson",
+            "email": "sarah.j@company.com",
+            "phone": "+1-555-234-5678",
+            "notes": "Follow up next week",
+            "consent": true,
+            "status": "Contacted",
+            "tags": [
+                "follow-up"
+            ],
+            "assignedTo": "2",
+            "assignedToName": "Agent User",
+            "createdAt": "2026-01-14T14:20:00Z",
+            "updatedAt": "2026-01-16T09:00:00Z"
+        },
+        {
+            "id": "3",
+            "fullName": "Michael Brown",
+            "email": "m.brown@email.org",
+            "phone": "+1-555-345-6789",
+            "notes": "Budget approved",
+            "consent": true,
+            "status": "Qualified",
+            "tags": [
+                "hot-lead",
+                "enterprise"
+            ],
+            "assignedTo": "1",
+            "assignedToName": "Admin User",
+            "createdAt": "2026-01-10T08:45:00Z",
+            "updatedAt": "2026-01-18T11:30:00Z"
+        },
+        {
+            "id": "4",
+            "fullName": "Emily Davis",
+            "email": "emily.d@test.com",
+            "phone": "+1-555-456-7890",
+            "notes": "Not interested at this time",
+            "consent": true,
+            "status": "Disqualified",
+            "tags": [],
+            "assignedTo": null,
+            "assignedToName": null,
+            "createdAt": "2026-01-08T16:00:00Z",
+            "updatedAt": "2026-01-12T10:15:00Z"
+        },
+        {
+            "id": "5",
+            "fullName": "David Wilson",
+            "email": "d.wilson@corp.net",
+            "phone": "+1-555-567-8901",
+            "notes": null,
+            "consent": true,
+            "status": "New",
+            "tags": [
+                "referral"
+            ],
+            "assignedTo": null,
+            "assignedToName": null,
+            "createdAt": "2026-01-20T12:00:00Z",
+            "updatedAt": "2026-01-20T12:00:00Z"
+        }
+    ],
+    "users": [
+        {
+            "id": "1",
+            "email": "admin@leadledger.com",
+            "password": "admin123",
+            "fullName": "Admin User",
+            "role": "Admin",
+            "createdAt": "2026-01-01T00:00:00Z",
+            "updatedAt": "2026-01-01T00:00:00Z"
+        },
+        {
+            "id": "2",
+            "email": "agent@leadledger.com",
+            "password": "agent123",
+            "fullName": "Agent User",
+            "role": "Agent",
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+        },
+        {
+            "id": "3",
+            "email": "viewer@leadledger.com",
+            "password": "viewer123",
+            "fullName": "Viewer User",
+            "role": "Viewer",
+            "createdAt": "2026-01-03T00:00:00Z",
+            "updatedAt": "2026-01-03T00:00:00Z"
+        }
+    ],
+    "auditLogs": [
+        {
+            "id": "1",
+            "leadId": "1",
+            "leadName": "John Smith",
+            "userId": "1",
+            "userName": "Admin User",
+            "action": "CREATE",
+            "previousValue": null,
+            "newValue": {
+                "fullName": "John Smith",
+                "status": "New"
+            },
+            "createdAt": "2026-01-15T10:30:00Z"
+        },
+        {
+            "id": "2",
+            "leadId": "2",
+            "leadName": "Sarah Johnson",
+            "userId": "2",
+            "userName": "Agent User",
+            "action": "UPDATE",
+            "previousValue": {
+                "status": "New"
+            },
+            "newValue": {
+                "status": "Contacted"
+            },
+            "createdAt": "2026-01-16T09:00:00Z"
+        },
+        {
+            "id": "3",
+            "leadId": "3",
+            "leadName": "Michael Brown",
+            "userId": "1",
+            "userName": "Admin User",
+            "action": "UPDATE",
+            "previousValue": {
+                "status": "Contacted"
+            },
+            "newValue": {
+                "status": "Qualified"
+            },
+            "createdAt": "2026-01-18T11:30:00Z"
+        }
+    ]
+}

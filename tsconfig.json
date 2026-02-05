@@ -16,9 +16,11 @@
     "importHelpers": true,
     "target": "ES2022",
     "module": "ES2022",
+    "resolveJsonModule": true,
     "lib": ["ES2022", "dom"],
     "paths": {
       "@leadledger/contracts": ["libs/contracts/src/index.ts"],
+      "@leadledger/data-access": ["libs/data-access/src/index.ts"],
       "@leadledger/ui": ["libs/ui/src/index.ts"],
       "@leadledger/utils": ["libs/utils/src/index.ts"]
     }

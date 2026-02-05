@@ -1,24 +1,11 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { AuditFacade, AuditLog } from '@leadledger/data-access';
 import { TableModule } from 'primeng/table';
 import { Tag } from 'primeng/tag';
 import { Select } from 'primeng/select';
 import { Button } from 'primeng/button';
-
-interface AuditLog {
-  id: string;
-  leadId: string;
-  leadName: string;
-  userId: string;
-  userName: string;
-  action: string;
-  previousValue: Record<string, unknown> | null;
-  newValue: Record<string, unknown> | null;
-  createdAt: string;
-}
 
 @Component({
   selector: 'app-audit-log',
@@ -28,7 +15,7 @@ interface AuditLog {
   styleUrl: './audit-log.component.scss',
 })
 export class AuditLogComponent implements OnInit {
-  private http = inject(HttpClient);
+  private auditFacade = inject(AuditFacade);
 
   logs = signal<AuditLog[]>([]);
   currentPage = signal(1);
@@ -49,15 +36,12 @@ export class AuditLogComponent implements OnInit {
 
   loadLogs(): void {
     this.isLoading.set(true);
-    const params = new URLSearchParams({
-      page: this.currentPage().toString(),
-      limit: '20',
-    });
-    if (this.actionFilter) params.set('action', this.actionFilter);
 
-    this.http.get<{ data: AuditLog[]; totalPages: number }>(
-      `${environment.apiUrl}/audit?${params}`
-    ).subscribe({
+    this.auditFacade.getAll({
+      page: this.currentPage(),
+      limit: 20,
+      action: this.actionFilter || undefined,
+    }).subscribe({
       next: (res) => {
         this.logs.set(res.data);
         this.totalPages.set(res.totalPages);
