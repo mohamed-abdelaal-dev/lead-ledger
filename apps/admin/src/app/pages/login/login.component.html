@@ -1,0 +1,83 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-900 p-4">
+  <p-card
+    styleClass="w-full max-w-md shadow-xl"
+    [style]="{ overflow: 'hidden' }"
+  >
+    <ng-template pTemplate="header">
+      <div class="text-center pt-8 pb-4">
+        <div class="text-5xl mb-2">📋</div>
+        <h1 class="text-2xl font-bold text-slate-900">LeadLedger Admin</h1>
+        <p class="text-slate-600 m-0">Sign in to manage your leads</p>
+      </div>
+    </ng-template>
+
+    <div class="p-4">
+      @if (error()) {
+        <p-message
+          severity="error"
+          [text]="error() || ''"
+          styleClass="w-full block mb-6"
+        ></p-message>
+      }
+
+      <form
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        class="flex flex-col gap-6"
+      >
+        <p-floatLabel>
+          <input
+            pInputText
+            id="email"
+            formControlName="email"
+            class="w-full"
+            [ngClass]="{
+              'ng-invalid ng-dirty':
+                form.get('email')?.invalid && form.get('email')?.touched,
+            }"
+          />
+          <label for="email">Email</label>
+        </p-floatLabel>
+
+        <p-floatLabel>
+          <p-password
+            id="password"
+            formControlName="password"
+            [feedback]="false"
+            [toggleMask]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            [ngClass]="{
+              'ng-invalid ng-dirty':
+                form.get('password')?.invalid && form.get('password')?.touched,
+            }"
+          ></p-password>
+          <label for="password">Password</label>
+        </p-floatLabel>
+
+        <p-button
+          type="submit"
+          label="Sign In"
+          [loading]="isLoading()"
+          styleClass="w-full"
+        ></p-button>
+      </form>
+    </div>
+
+    <ng-template pTemplate="footer">
+      <div
+        class="text-center text-xs text-slate-500 pt-2 border-t border-slate-200"
+      >
+        <p class="mb-1">Demo credentials:</p>
+        <div class="flex flex-col gap-1">
+          <span
+            ><strong>Admin:</strong> admin&#64;leadledger.com / admin123</span
+          >
+          <span
+            ><strong>Agent:</strong> agent&#64;leadledger.com / agent123</span
+          >
+        </div>
+      </div>
+    </ng-template>
+  </p-card>
+</div>

@@ -1,0 +1,126 @@
+<div class="mb-6 flex justify-between items-center">
+  <h1 class="text-2xl font-bold text-slate-900 m-0">User Management</h1>
+  <p-button
+    label="Add User"
+    icon="pi pi-plus"
+    (onClick)="openCreateModal()"
+  ></p-button>
+</div>
+
+<div
+  class="card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"
+>
+  <p-table
+    [value]="users()"
+    [loading]="isLoading()"
+    [tableStyle]="{ 'min-width': '50rem' }"
+  >
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-user>
+      <tr>
+        <td class="font-medium text-slate-800">{{ user.fullName }}</td>
+        <td>{{ user.email }}</td>
+        <td>
+          <p-tag
+            [value]="user.role"
+            [severity]="getSeverity(user.role)"
+          ></p-tag>
+        </td>
+        <td>{{ user.createdAt | date: "shortDate" }}</td>
+        <td>
+          <p-button
+            icon="pi pi-trash"
+            [rounded]="true"
+            [text]="true"
+            severity="danger"
+            (onClick)="deleteUser(user)"
+            pTooltip="Delete User"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-8 text-slate-500">
+          No users found.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
+
+<!-- Create User Modal -->
+<p-dialog
+  header="Create New User"
+  [(visible)]="showCreateModal"
+  [modal]="true"
+  [style]="{ width: '25rem' }"
+  [draggable]="false"
+  [resizable]="false"
+>
+  <form
+    [formGroup]="form"
+    (ngSubmit)="createUser()"
+    class="flex flex-col gap-4 mt-2"
+  >
+    <div class="flex flex-col gap-2">
+      <label for="fullName" class="font-medium">Full Name</label>
+      <input
+        pInputText
+        id="fullName"
+        formControlName="fullName"
+        class="w-full"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="email" class="font-medium">Email</label>
+      <input
+        pInputText
+        id="email"
+        formControlName="email"
+        type="email"
+        class="w-full"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="password" class="font-medium">Password</label>
+      <input
+        pInputText
+        id="password"
+        formControlName="password"
+        type="password"
+        class="w-full"
+      />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="role" class="font-medium">Role</label>
+      <p-select
+        [options]="roleOptions"
+        formControlName="role"
+        optionLabel="label"
+        optionValue="value"
+        styleClass="w-full"
+      ></p-select>
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <p-button
+        label="Cancel"
+        severity="secondary"
+        (onClick)="showCreateModal.set(false)"
+      ></p-button>
+      <p-button label="Create" type="submit" [loading]="isSaving()"></p-button>
+    </div>
+  </form>
+</p-dialog>

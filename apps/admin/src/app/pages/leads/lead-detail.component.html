@@ -1,0 +1,171 @@
+<div class="flex justify-between items-start mb-6">
+  <div class="flex flex-col gap-2">
+    <a
+      routerLink="/leads"
+      class="text-sm text-slate-500 hover:text-slate-700 no-underline"
+    >
+      <i class="pi pi-arrow-left text-xs mr-1"></i> Back to Leads
+    </a>
+    <h1 class="text-2xl font-bold text-slate-900 m-0">Lead Details</h1>
+  </div>
+  @if (authService.hasRole(["Admin"])) {
+    <p-button
+      label="Delete Lead"
+      icon="pi pi-trash"
+      severity="danger"
+      (onClick)="deleteLead()"
+    ></p-button>
+  }
+</div>
+
+@if (isLoading()) {
+  <div class="text-center py-12">
+    <i class="pi pi-spin pi-spinner text-4xl text-slate-300"></i>
+  </div>
+} @else if (lead()) {
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Lead Info Card -->
+    <p-card header="Contact Information" styleClass="h-full">
+      <dl class="flex flex-col gap-4 m-0">
+        <div class="flex flex-col gap-1">
+          <dt class="text-xs text-slate-500 uppercase tracking-wide">
+            Full Name
+          </dt>
+          <dd class="text-lg font-medium text-slate-800 m-0">
+            {{ lead()!.fullName }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-xs text-slate-500 uppercase tracking-wide">Email</dt>
+          <dd class="m-0">
+            <a
+              href="mailto:{{ lead()!.email }}"
+              class="text-teal-600 hover:underline flex items-center gap-2"
+            >
+              <i class="pi pi-envelope"></i> {{ lead()!.email }}
+            </a>
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-xs text-slate-500 uppercase tracking-wide">Phone</dt>
+          <dd class="m-0">
+            <a
+              href="tel:{{ lead()!.phone }}"
+              class="text-teal-600 hover:underline flex items-center gap-2"
+            >
+              <i class="pi pi-phone"></i> {{ lead()!.phone }}
+            </a>
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-xs text-slate-500 uppercase tracking-wide">
+            Initial Notes
+          </dt>
+          <dd
+            class="m-0 bg-slate-50 p-3 rounded-md text-slate-700 italic border border-slate-100"
+          >
+            {{ lead()!.notes || "No initial notes provided." }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-xs text-slate-500 uppercase tracking-wide">
+            Consent
+          </dt>
+          <dd class="m-0">
+            <p-tag
+              [value]="lead()!.consent ? 'Consent Given' : 'No Consent'"
+              [severity]="lead()!.consent ? 'success' : 'warn'"
+              [icon]="lead()!.consent ? 'pi pi-check' : 'pi pi-times'"
+            ></p-tag>
+          </dd>
+        </div>
+        <div class="grid grid-cols-2 gap-4 mt-2 pt-4 border-t border-slate-100">
+          <div class="flex flex-col gap-1">
+            <dt class="text-xs text-slate-400">Created</dt>
+            <dd class="text-sm text-slate-600 m-0">
+              {{ lead()!.createdAt | date: "medium" }}
+            </dd>
+          </div>
+          <div class="flex flex-col gap-1">
+            <dt class="text-xs text-slate-400">Last Updated</dt>
+            <dd class="text-sm text-slate-600 m-0">
+              {{ lead()!.updatedAt | date: "medium" }}
+            </dd>
+          </div>
+        </div>
+      </dl>
+    </p-card>
+
+    <!-- Status & Assignment Card -->
+    @if (authService.hasRole(["Admin", "Agent"])) {
+      <p-card header="Workflow" styleClass="h-full">
+        <form
+          [formGroup]="form"
+          (ngSubmit)="updateLead()"
+          class="flex flex-col gap-6"
+        >
+          <div class="flex flex-col gap-2">
+            <label class="font-medium text-slate-700">Status</label>
+            <p-selectButton
+              [options]="statusOptions"
+              formControlName="status"
+              optionLabel="label"
+              optionValue="value"
+              styleClass="w-full"
+            ></p-selectButton>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="font-medium text-slate-700">Assigned To</label>
+            <p-select
+              [options]="assignees()"
+              formControlName="assignedTo"
+              optionLabel="fullName"
+              optionValue="id"
+              placeholder="Unassigned"
+              [showClear]="true"
+              styleClass="w-full"
+            ></p-select>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="font-medium text-slate-700">Tags</label>
+            <p-autoComplete
+              formControlName="tags"
+              placeholder="Add tags..."
+              [multiple]="true"
+              [typeahead]="false"
+              (completeMethod)="searchTags($event)"
+              styleClass="w-full"
+              inputStyleClass="w-full"
+            ></p-autoComplete>
+            <small class="text-slate-500"
+              >Type and press enter to add tags</small
+            >
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label class="font-medium text-slate-700">Internal Notes</label>
+            <textarea
+              pTextarea
+              formControlName="notes"
+              rows="4"
+              class="w-full"
+              placeholder="Add internal team notes here..."
+            ></textarea>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <p-button
+              type="submit"
+              label="Save Changes"
+              icon="pi pi-check"
+              [loading]="isSaving()"
+              styleClass="w-full"
+            ></p-button>
+          </div>
+        </form>
+      </p-card>
+    }
+  </div>
+}

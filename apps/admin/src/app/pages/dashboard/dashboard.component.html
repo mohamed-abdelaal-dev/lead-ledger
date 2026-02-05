@@ -1,0 +1,92 @@
+<div class="mb-6 flex justify-between items-center">
+  <h1 class="text-2xl font-bold text-slate-900 m-0">Dashboard</h1>
+  <p-button
+    label="View All Leads"
+    icon="pi pi-arrow-right"
+    iconPos="right"
+    [routerLink]="['/leads']"
+  ></p-button>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <p-card styleClass="border-l-4 border-l-teal-500 shadow-sm">
+    <div class="flex flex-col gap-1">
+      <span class="text-slate-500 font-medium">Total Leads</span>
+      <span class="text-3xl font-bold text-slate-900">{{ stats().total }}</span>
+    </div>
+  </p-card>
+  <p-card styleClass="border-l-4 border-l-blue-500 shadow-sm">
+    <div class="flex flex-col gap-1">
+      <span class="text-slate-500 font-medium">New</span>
+      <span class="text-3xl font-bold text-slate-900">{{ stats().new }}</span>
+    </div>
+  </p-card>
+  <p-card styleClass="border-l-4 border-l-yellow-500 shadow-sm">
+    <div class="flex flex-col gap-1">
+      <span class="text-slate-500 font-medium">Contacted</span>
+      <span class="text-3xl font-bold text-slate-900">{{
+        stats().contacted
+      }}</span>
+    </div>
+  </p-card>
+  <p-card styleClass="border-l-4 border-l-green-500 shadow-sm">
+    <div class="flex flex-col gap-1">
+      <span class="text-slate-500 font-medium">Qualified</span>
+      <span class="text-3xl font-bold text-slate-900">{{
+        stats().qualified
+      }}</span>
+    </div>
+  </p-card>
+</div>
+
+<div class="card shadow-sm rounded-xl overflow-hidden bg-white">
+  <div class="p-4 border-b border-slate-100 mb-0">
+    <h3 class="text-lg font-semibold text-slate-800 m-0">Recent Leads</h3>
+  </div>
+  <p-table [value]="recentLeads()" [tableStyle]="{ 'min-width': '50rem' }">
+    <ng-template pTemplate="header">
+      <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th style="width: 5rem"></th>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="body" let-lead>
+      <tr>
+        <td>
+          <a
+            [routerLink]="['/leads', lead.id]"
+            class="font-medium text-teal-700 hover:text-teal-900 no-underline transition-colors"
+          >
+            {{ lead.fullName }}
+          </a>
+        </td>
+        <td>{{ lead.email }}</td>
+        <td>
+          <p-tag
+            [value]="lead.status"
+            [severity]="getSeverity(lead.status)"
+          ></p-tag>
+        </td>
+        <td>{{ lead.createdAt | date: "short" }}</td>
+        <td>
+          <p-button
+            icon="pi pi-search"
+            [rounded]="true"
+            [text]="true"
+            [routerLink]="['/leads', lead.id]"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="5" class="text-center p-8 text-slate-500">
+          No leads found.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>

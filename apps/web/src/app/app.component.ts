@@ -7,14 +7,7 @@ import { FooterComponent } from './layout/footer/footer.component';
     selector: 'app-root',
     standalone: true,
     imports: [RouterOutlet, HeaderComponent, FooterComponent],
-    template: `
-    <div class="page-container">
-      <app-header />
-      <main class="main-content">
-        <router-outlet />
-      </main>
-      <app-footer />
-    </div>
-  `,
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.scss',
 })
 export class AppComponent { }

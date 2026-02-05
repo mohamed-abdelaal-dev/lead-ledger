@@ -1,0 +1,138 @@
+<div class="mb-6 flex justify-between items-center">
+  <h1 class="text-2xl font-bold text-slate-900 m-0">Leads</h1>
+  <div class="flex gap-2">
+    @if (authService.hasRole(["Admin", "Agent"])) {
+      <p-button
+        label="Export CSV"
+        icon="pi pi-download"
+        severity="secondary"
+        (onClick)="exportCsv()"
+      ></p-button>
+    }
+  </div>
+</div>
+
+<div
+  class="card bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"
+>
+  <p-table
+    [value]="leads()"
+    [lazy]="true"
+    (onLazyLoad)="onLazyLoad($event)"
+    dataKey="id"
+    [tableStyle]="{ 'min-width': '60rem' }"
+    [paginator]="true"
+    [rows]="rows"
+    [totalRecords]="total()"
+    [loading]="isLoading()"
+    [rowsPerPageOptions]="[10, 20, 50]"
+    [first]="first"
+    [sortField]="sortField"
+    [sortOrder]="sortOrder"
+  >
+    <ng-template pTemplate="caption">
+      <div class="flex flex-wrap items-center gap-4">
+        <p-iconField iconPosition="left" class="flex-1 min-w-64">
+          <p-inputIcon styleClass="pi pi-search" />
+          <input
+            pInputText
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearch()"
+            placeholder="Search by name, email, phone..."
+            class="w-full"
+          />
+        </p-iconField>
+
+        <p-select
+          [options]="statusOptions"
+          [(ngModel)]="statusFilter"
+          (onChange)="onFilterChange()"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="Status"
+          styleClass="w-full sm:w-48"
+        ></p-select>
+      </div>
+    </ng-template>
+
+    <ng-template pTemplate="header">
+      <tr>
+        <th pSortableColumn="fullName">Name <p-sortIcon field="fullName" /></th>
+        <th pSortableColumn="email">Email <p-sortIcon field="email" /></th>
+        <th>Phone</th>
+        <th pSortableColumn="status">Status <p-sortIcon field="status" /></th>
+        <th>Tags</th>
+        <th pSortableColumn="assignedTo">
+          Assigned To <p-sortIcon field="assignedTo" />
+        </th>
+        <th pSortableColumn="createdAt">
+          Created <p-sortIcon field="createdAt" />
+        </th>
+        <th class="w-24"></th>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="body" let-lead>
+      <tr>
+        <td>
+          <a
+            [routerLink]="['/leads', lead.id]"
+            class="font-medium text-slate-900 hover:text-teal-600 no-underline transition-colors"
+          >
+            {{ lead.fullName }}
+          </a>
+        </td>
+        <td>{{ lead.email }}</td>
+        <td>{{ lead.phone }}</td>
+        <td>
+          <p-tag
+            [value]="lead.status"
+            [severity]="getSeverity(lead.status)"
+          ></p-tag>
+        </td>
+        <td>
+          <div class="flex gap-1 flex-wrap">
+            @for (tag of lead.tags; track tag) {
+              <p-tag
+                [value]="tag"
+                severity="secondary"
+                styleClass="text-xs py-0.5 px-2"
+              ></p-tag>
+            }
+          </div>
+        </td>
+        <td>
+          @if (lead.assignedToName) {
+            <span
+              class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-100 text-xs font-medium text-slate-700"
+            >
+              <i class="pi pi-user text-[10px]"></i> {{ lead.assignedToName }}
+            </span>
+          } @else {
+            <span class="text-slate-400 text-sm">-</span>
+          }
+        </td>
+        <td>{{ lead.createdAt | date: "shortDate" }}</td>
+        <td>
+          <p-button
+            icon="pi pi-eye"
+            [rounded]="true"
+            [text]="true"
+            [routerLink]="['/leads', lead.id]"
+            pTooltip="View Details"
+            tooltipPosition="left"
+          ></p-button>
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td colspan="8" class="text-center p-8 text-slate-500">
+          No leads found.
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</div>
