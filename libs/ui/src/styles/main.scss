@@ -5,4 +5,7 @@
 @use 'base';
 @use 'components';
 
+// PrimeIcons - Required for PrimeNG icon support
+@import "primeicons/primeicons.css";
+
 @import "tailwindcss";

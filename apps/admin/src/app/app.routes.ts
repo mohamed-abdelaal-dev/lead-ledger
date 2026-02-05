@@ -23,11 +23,11 @@ export const routes: Routes = [
             },
             {
                 path: 'leads',
-                loadComponent: () => import('./pages/leads/leads-list.component').then(m => m.LeadsListComponent),
+                loadComponent: () => import('./pages/leads/load-list/leads-list.component').then(m => m.LeadsListComponent),
             },
             {
                 path: 'leads/:id',
-                loadComponent: () => import('./pages/leads/lead-detail.component').then(m => m.LeadDetailComponent),
+                loadComponent: () => import('./pages/leads/load-details/lead-detail.component').then(m => m.LeadDetailComponent),
             },
             {
                 path: 'audit',
